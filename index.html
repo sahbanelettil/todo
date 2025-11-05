@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <!-- PWA Meta Tags -->
+    <meta name="description" content="A simple and beautiful todo list app with cloud sync">
+    <meta name="theme-color" content="#667eea">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Todo App">
+    
+    <title>Todo List App</title>
+    
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="manifest.json">
+    
+    <!-- Icons -->
+    <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+    <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
+    <link rel="apple-touch-icon" href="icon-192.png">
+    
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <div class="todo-wrapper">
+            <h1>📝 My Todo List</h1>
+            
+            <!-- Install PWA Button -->
+            <button id="install-btn" class="install-btn" style="display: none;">
+                📲 Install App
+            </button>
+            
+            <!-- Auth Section -->
+            <div id="auth-section" class="auth-section">
+                <h2>Sign In</h2>
+                <input type="email" id="email" placeholder="Enter your email" />
+                <input type="password" id="password" placeholder="Enter your password" />
+                <button onclick="signIn()" class="btn-primary">Sign In</button>
+                <button onclick="signUp()" class="btn-secondary">Sign Up</button>
+            </div>
+
+            <!-- Todo Section -->
+            <div id="todo-section" class="todo-section" style="display: none;">
+                <div class="user-info">
+                    <span id="user-email"></span>
+                    <button onclick="signOut()" class="btn-logout">Logout</button>
+                </div>
+
+                <div class="input-group">
+                    <input type="text" id="todo-input" placeholder="Add a new todo..." />
+                    <button onclick="addTodo()" class="btn-add">Add</button>
+                </div>
+
+                <div class="filters">
+                    <button onclick="filterTodos('all')" class="filter-btn active" data-filter="all">All</button>
+                    <button onclick="filterTodos('active')" class="filter-btn" data-filter="active">Active</button>
+                    <button onclick="filterTodos('completed')" class="filter-btn" data-filter="completed">Completed</button>
+                </div>
+
+                <ul id="todo-list" class="todo-list"></ul>
+
+                <div class="stats">
+                    <span id="todo-count">0 tasks remaining</span>
+                    <button onclick="clearCompleted()" class="btn-clear">Clear Completed</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="script.js"></script>
+    <script>
+        // Register Service Worker
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('sw.js')
+                    .then(reg => console.log('Service Worker registered'))
+                    .catch(err => console.log('Service Worker registration failed:', err));
+            });
+        }
+
+        // PWA Install Button
+        let deferredPrompt;
+        const installBtn = document.getElementById('install-btn');
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            installBtn.style.display = 'block';
+        });
+
+        installBtn.addEventListener('click', async () => {
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                const { outcome } = await deferredPrompt.userChoice;
+                console.log(`User response: ${outcome}`);
+                deferredPrompt = null;
+                installBtn.style.display = 'none';
+            }
+        });
+    </script>
+</body>
+</html>
